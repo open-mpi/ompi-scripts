@@ -1,0 +1,195 @@
+# Jenkins Configuration as Code: core and security settings for the
+# Open MPI community Jenkins controller.
+#
+# DRAFT, not yet validated in staging.
+#
+# This file is public (open-mpi/ompi-scripts). It must never contain a
+# secret value.
+#   - Secrets are ${...} references resolved from AWS Secrets Manager by the
+#     aws-secrets-manager-secret-source plugin, through the instance profile.
+#   - Per-controller values are CASC_* environment variables, set in
+#     /etc/jenkins/casc.env (see jenkins/deploy/casc.env.example).
+#
+# Other files in this directory: credentials.yaml, clouds.yaml,
+# unclassified.yaml, jobs.yaml (to be drafted).
+
+configuration-as-code:
+  deprecated: "reject"
+  restricted: "reject"
+  unknown: "reject"
+  version: "1"
+
+jenkins:
+  # The built-in node runs only jobs that ask for "headnode" (Coverity tool
+  # download, AMI Builder). Everything else runs on EC2 agents.
+  numExecutors: 1
+  labelString: "headnode"
+  mode: EXCLUSIVE
+
+  # Inbound (TCP) agents are not used; EC2 agents connect over SSH from the
+  # controller. Disabled (was 9876, used only by the retired cessna agent).
+  slaveAgentPort: -1
+
+  quietPeriod: 5
+  scmCheckoutRetryCount: 5
+  crumbIssuer: "standard"
+  disableRememberMe: false
+  remotingSecurity:
+    enabled: true
+  projectNamingStrategy: "standard"
+  noUsageStatistics: true
+
+  # "Safe HTML" (OWASP sanitizer from antisamy-markup-formatter).
+  markupFormatter:
+    rawHtml:
+      disableSyntaxHighlighting: false
+
+  securityRealm:
+    github:
+      githubWebUri: "https://github.com"
+      githubApiUri: "https://api.github.com"
+      # Each controller (production, staging) has its own GitHub OAuth app.
+      clientID: "${CASC_GITHUB_OAUTH_CLIENT_ID}"
+      clientSecret: "${jenkins/github-oauth-client-secret}"
+      oauthScopes: "read:org,user:email"
+
+  # GitHub OAuth lets any GitHub account log in, so "authenticated" means
+  # every GitHub user. It gets the same read-only access as anonymous.
+  # Project members get Build/Cancel through the "open-mpi" org group.
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+      - user:
+          name: "anonymous"
+          permissions:
+          - "Job/Read"
+          - "Overall/Read"
+          - "View/Read"
+      - group:
+          name: "authenticated"
+          permissions:
+          - "Job/Read"
+          - "Overall/Read"
+          - "View/Read"
+      - group:
+          name: "open-mpi"
+          permissions:
+          - "Job/Build"
+          - "Job/Cancel"
+          - "Job/Read"
+          - "Job/Workspace"
+          - "Overall/Read"
+          - "Run/Update"
+          - "SCM/Tag"
+          - "View/Read"
+      # Admin access comes only from this GitHub team. Verify in staging that
+      # a team member gets Overall/Administer before cutover (runbook 4).
+      # Overall/Administer implies every other permission.
+      - group:
+          name: "open-mpi*ompi-jenkins-admin"
+          permissions:
+          - "Overall/Administer"
+
+  # Unchanged from the current controller. Runbook 10.3 proposes
+  # re-enabling the security-related monitors as a follow-up.
+  disabledAdministrativeMonitors:
+  - "hudson.model.UpdateCenter$CoreUpdateMonitor"
+  - "OldData"
+  - "jenkins.monitor.JavaVersionRecommendationAdminMonitor-11-2024-09-30-WARNING"
+  - "hudson.util.DoubleLaunchChecker"
+  - "jenkins.diagnostics.ControllerExecutorsAgents"
+  - "hudson.diagnosis.ReverseProxySetupMonitor"
+  - "jenkins.monitor.JavaVersionRecommendationAdminMonitor-21-2027-09-30-WARNING"
+  - "hudson.node_monitors.MonitorMarkedNodeOffline"
+  - "org.jenkinsci.plugins.matrixauth.AmbiguityMonitor"
+  - "hudsonHomeIsFull"
+  - "hudson.plugins.ec2.ssh.verifiers.SshHostKeyVerificationAdministrativeMonitor"
+  - "jenkins.security.csp.impl.CspRecommendation"
+  - "jenkins.security.QueueItemAuthenticatorMonitor"
+
+  nodeMonitors:
+  - "architecture"
+  - "clock"
+  - diskSpace:
+      freeSpaceThreshold: "1GB"
+      freeSpaceWarningThreshold: "2GB"
+  - tmpSpace:
+      freeSpaceThreshold: "50MB"
+      freeSpaceWarningThreshold: "100MB"
+  - "responseTime"
+  - swapSpace:
+      ignored: true
+
+  updateCenter:
+    sites:
+    - id: "default"
+      url: "https://updates.jenkins.io/update-center.json"
+
+  primaryView:
+    list: &open_mpi_view
+      name: "Open MPI"
+      description: "Build projects related to the Open MPI project (https://github.com/open-mpi/ompi/)"
+      filterQueue: true
+      recurse: true
+      jobNames:
+      - "nightly-builds"
+      - "open-mpi.dist.coverity-builder"
+      - "open-mpi.dist.create-tarball"
+      - "open-mpi.nightly-tarball"
+      - "open-mpi.pull_request-v2"
+      columns: &view_columns
+      - "status"
+      - "weather"
+      - "jobName"
+      - "lastSuccess"
+      - "lastFailure"
+      - "lastDuration"
+      - "buildButton"
+      - "builtOnColumn"
+      - issueTotalsColumn:
+          tools:
+          - {}
+  views:
+  - list: *open_mpi_view
+  - list:
+      name: "Open MPI PreProd"
+      description: "PreProd pipelines for Open MPI jobs, used for testing.  Some of\
+        \ these jobs are under development and not ready for prime time.  Some, like\
+        \ the Tarball Builder, are mirror copies of the production job, but can be\
+        \ pointed at a fork repo for testing."
+      jobNames:
+      - "preprod.open-mpi.dist.coverity-builder"
+      - "preprod.open-mpi.dist.create-tarball"
+      - "preprod.open-mpi.nightly-tarball"
+      - "preprod.open-mpi.pull_request"
+      columns: *view_columns
+  - all:
+      name: "all"
+  viewsTabBar: "standard"
+
+security:
+  apiToken:
+    creationOfLegacyTokenEnabled: false
+    tokenGenerationOnCreationEnabled: false
+    usageStatisticsEnabled: true
+  contentSecurityPolicy:
+    enforce: false
+  cps:
+    hideSandbox: false
+  gitHooks:
+    allowedOnAgents: false
+    allowedOnController: false
+  gitHostKeyVerificationConfiguration:
+    sshHostKeyVerificationStrategy: "knownHostsFileVerificationStrategy"
+  prism:
+    protectSourceCodeByPermission: false
+  sSHD:
+    port: -1
+  # Only the signature a current pipeline needs
+  # (open-mpi.coverity.execute.groovy: StandardCharsets.UTF_8.name()).
+  # No whole-script approvals: all jobs load pipelines from SCM, which always
+  # runs in the sandbox.
+  scriptApproval:
+    approvedSignatures:
+    - "method java.nio.charset.Charset name"
+    forceSandbox: false

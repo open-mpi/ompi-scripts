@@ -1,0 +1,149 @@
+# Jenkins Configuration as Code: global plugin settings and tools.
+#
+# DRAFT, taken from the controller's JCasC export (2026-12-19), not yet
+# validated in staging. Settings for plugins being removed (maven-plugin,
+# envinject, github-pullrequest, conditional-buildstep) are left out.
+#
+# This file is public and holds no secret values.
+
+unclassified:
+  location:
+    url: "${CASC_JENKINS_URL}"
+    adminAddress: "jenkins@aws.open-mpi.org"
+
+  # Applies to every job without its own discarder, including all
+  # multibranch branch and PR jobs. Must stay exactly this to preserve
+  # build history (runbook 1.5, 1.6).
+  buildDiscarders:
+    configuredBuildDiscarders:
+    - "jobBuildDiscarder"
+    - defaultBuildDiscarder:
+        discarder:
+          logRotator:
+            artifactNumToKeepStr: "50"
+            daysToKeepStr: "10"
+            numToKeepStr: "25"
+
+  defaultFolderConfiguration:
+    healthMetrics:
+    - worstChildHealthMetric:
+        recursive: true
+
+  gitHubConfiguration:
+    apiRateLimitChecker: ThrottleForNormalize
+  gitHubPluginConfig:
+    configs:
+    - name: "Open MPI (ompiteam-bot)"
+      credentialsId: "e03e5c13-f82d-41ea-9017-7effc98add68"
+      manageHooks: false
+    hookUrl: "${CASC_JENKINS_URL}github-webhook/"
+
+  slackNotifier:
+    botUser: true
+    room: "#feed"
+    sendAsText: false
+    teamDomain: "Open MPI"
+    tokenCredentialId: "8ae8f552-fcd3-49fc-8dd9-d05dbe6d145b"
+
+  email-ext:
+    adminRequiredForTemplateTesting: false
+    allowUnregisteredEnabled: false
+    charset: "UTF-8"
+    debugMode: false
+    defaultAttachBuildLog: 0
+    defaultBody: |-
+      $PROJECT_NAME - Build # $BUILD_NUMBER - $BUILD_STATUS:
+
+      Check console output at $BUILD_URL to view the results.
+    defaultContentType: "text/plain"
+    defaultSubject: "$PROJECT_NAME - Build # $BUILD_NUMBER - $BUILD_STATUS!"
+    defaultSuffix: "@aws.open-mpi.org"
+    defaultTriggerIds:
+    - "hudson.plugins.emailext.plugins.trigger.FailureTrigger"
+    maxAttachmentSize: -1
+    maxAttachmentSizeMb: -1
+    precedenceBulk: false
+    throttlingEnabled: false
+    watchingEnabled: false
+  mailer:
+    charset: "UTF-8"
+    useSsl: false
+    useTls: false
+
+  fingerprints:
+    fingerprintCleanupDisabled: false
+    storage: "file"
+  junitTestResultStorage:
+    storage: "file"
+
+  globalTimeOutConfiguration:
+    operations:
+    - "abortOperation"
+    overwriteable: false
+
+  lockableResourcesManager:
+    acceptNewAcquires: true
+    allowEmptyOrNullValues: false
+    allowEphemeralResources: true
+    failFastOnInsufficientResources: false
+    remoteApiEnabled: false
+    requireDistinctResources: false
+    resourceGroups:
+    - name: "common"
+
+  # pipeline-aws S3 steps use the instance role of the node they run on.
+  pipelineStepsAWS:
+    enableCredentialsFromNode: false
+
+  pollSCM:
+    pollingThreadCount: 10
+
+  safeRestart:
+    drainTimeoutAction: CANCEL
+    drainTimeoutMinutes: 0
+    waitForRunningBuilds: false
+
+  scmGit:
+    addGitTagAction: false
+    allowSecondFetch: false
+    createAccountBasedOnEmail: false
+    disableGitToolChooser: false
+    hideCredentials: false
+    showEntireCommitSummaryInChanges: false
+    useExistingAccountWithSameEmail: false
+
+  setupConfig:
+    setupConfigItems:
+    - deployNow: true
+
+  timestamper:
+    allPipelines: false
+    elapsedTimeFormat: "'<b>'HH:mm:ss.S'</b> '"
+    systemTimeFormat: "'<b>'HH:mm:ss'</b> '"
+
+  warningsParsers:
+    consoleLogScanningPermitted: false
+
+appearance:
+  pipelineGraphView:
+    showGraphOnBuildPage: false
+    showGraphOnJobPage: false
+    showStageDurations: false
+    showStageNames: false
+  prism:
+    theme: PRISM
+  warnings:
+    defaultName: "# Issues"
+    defaultType: TOTAL
+    enableColumnByDefault: true
+
+globalCredentialsConfiguration:
+  configuration:
+    providerFilter: "none"
+    typeFilter: "none"
+
+tool:
+  git:
+    installations:
+    - name: "Default"
+      home: "git"

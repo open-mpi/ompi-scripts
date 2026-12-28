@@ -1,0 +1,76 @@
+# Plugins for the Open MPI community Jenkins controller (Jenkins 2.580.3).
+#
+# DRAFT. Top-level plugins only, pinned to the versions installed on the old
+# controller on 2026-12-19; jenkins-plugin-manager resolves dependencies.
+# After the staging install works, freeze the full resolved list (runbook
+# 3, step 3) so dependencies are pinned too.
+#
+# Removed from the old controller (not used by any job or setting):
+#   conditional-buildstep, envinject, external-monitor-job, github-pullrequest,
+#   ldap, maven-plugin, pam-auth, parameterized-trigger,
+#   pipeline-multibranch-defaults
+#
+# Update versions through staging only.
+
+# Configuration as code
+configuration-as-code:2160.v83dd55ee0c65
+job-dsl:3759.v91c1108cc4dd
+aws-secrets-manager-secret-source:2.87.v49cc86c50c3b_
+
+# Security and UI
+antisamy-markup-formatter:173.v680e3a_b_69ff3
+authentication-tokens:1.144.v5ff4a_5ec5c33
+github-oauth:685.v53b_070455063
+matrix-auth:3.3
+built-on-column:122.vf10eb_02ea_660
+pipeline-graph-view:1053.v9df19e6ceed2
+pipeline-stage-view:2.41
+metrics:4.2.37-494.v06f9a_939d33a_
+saferestart:132.v1f58f8585b_72
+
+# Pipeline
+workflow-aggregator:608.v67378e9d3db_1
+cloudbees-folder:6.1107.v31f8955765c8
+pipeline-utility-steps:3.810.va_7672d206740
+pipeline-github:2.8-191.cb_1a_07f10b_a_f
+pipeline-github-lib:65.v203688e7727e
+pipeline-githubnotify-step:49.vf37bf92d2bc8
+lockable-resources:1635.vf7d6a_18fcb_64
+
+# SCM and GitHub
+git:5.11.1
+git-server:137.ve0060b_432302
+github:1.48.0
+github-branch-source:1989.v8b_98b_d4859b_7
+github-pr-comment-build:165.v1ef310f7e696
+github-scm-trait-notification-context:45.v8ef831829589
+skip-notifications-trait:640.v68720f046463
+
+# Build steps, triggers, reporting
+build-discarder:158.vce570d01ce4c
+build-timeout:1.41
+htmlpublisher:429
+timestamper:1042.v7996c05c9c96
+urltrigger:1.06
+warnings-ng:13.10513.v07e1b_1608694
+ws-cleanup:0.49
+jdk-tool:105.v6cc391d48d4c
+
+# Notifications
+email-ext:2096.vb_ed60b_4f19a_5
+mail-watcher-plugin:1.22
+slack:861.v0d746f349ed6
+
+# AWS and agents
+aws-java-sdk:1.12.780-480.v4a_0819121a_9e
+ec2:2071.v09e1d178b_f3d
+pipeline-aws:779.v9ca_09b_01e5f3
+slave-setup:129.vee7cd5a_0e204
+ssh-agent:436.v00f1f2d49128
+ssh-slaves:3.1097.v868116049892
+
+# Libraries kept from the old controller (no known dependents; review later)
+handy-uri-templates-2-api:2.1.8-38.vcea_5d521d5f3
+javax-mail-api:1.6.2-11
+mapdb-api:1.0.9-44.va_1e1310c9118
+pubsub-light:1.19
