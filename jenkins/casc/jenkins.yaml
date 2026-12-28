@@ -34,8 +34,6 @@ jenkins:
   scmCheckoutRetryCount: 5
   crumbIssuer: "standard"
   disableRememberMe: false
-  remotingSecurity:
-    enabled: true
   projectNamingStrategy: "standard"
   noUsageStatistics: true
 

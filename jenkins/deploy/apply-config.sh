@@ -120,6 +120,7 @@ read -r -p "Continue? [y/N] " answer
 staging="$(mktemp -d)"
 trap 'rm -rf "${staging}"' EXIT
 sudo -u jenkins git -C "${SRC_DIR}" archive "${commit}" "${paths[@]}" | tar -x -C "${staging}"
+chown -R jenkins:jenkins ${staging}
 
 systemctl stop jenkins
 
