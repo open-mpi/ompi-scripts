@@ -30,8 +30,22 @@ folder('nightly-builds') {
     displayName('Maintenance Jobs')
 }
 
+// Build an XML node from a builder closure defined at script level.
+// Do not pass such a closure to "<<" inside a configure block: Job DSL's
+// leftShift(Closure) logs the closure in a GString, which calls it with the
+// script as owner, and element names then fail as missing script methods.
+// Build the Node here instead and append the Node.
+Node xmlNode(Closure body) {
+    body.resolveStrategy = Closure.DELEGATE_FIRST
+    Node wrapper = (Node) new NodeBuilder().invokeMethod('wrapper', body)
+    assert wrapper.children().size() == 1 : 'xmlNode body must define exactly one element'
+    (Node) wrapper.children()[0]
+}
+
 def scriptsPipeline(Map cfg) {
-    [cfg.parameters, cfg.triggers].findAll { it }.each { it.resolveStrategy = Closure.DELEGATE_FIRST }
+    if (cfg.parameters) {
+        cfg.parameters.resolveStrategy = Closure.DELEGATE_FIRST
+    }
     pipelineJob(cfg.name) {
         displayName(cfg.displayName)
         description(cfg.description)
@@ -145,7 +159,7 @@ scriptsPipeline(
 // Starts a Coverity run when the main branch's latest nightly snapshot
 // changes. Written as XML because the URLTrigger plugin's Job DSL support
 // is uncertain; matches config.xml exactly.
-def coverityUrlTrigger = {
+def coverityUrlTrigger = xmlNode {
     'org.jenkinsci.plugins.urltrigger.URLTrigger' {
         spec('H/15 * * * *')
         entries {
@@ -213,7 +227,7 @@ scriptsPipeline(
     scriptsRepo: 'https://github.com/open-mpi/ompi-scripts.git',
     scriptsBranch: '*/master',
     scriptPath: 'jenkins/open-mpi.coverity.tool_downloader.groovy',
-    triggers: {
+    triggers: xmlNode {
         'hudson.triggers.TimerTrigger' {
             spec('H H * * 0')
         }
