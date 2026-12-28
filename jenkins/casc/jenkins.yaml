@@ -88,22 +88,36 @@ jenkins:
           permissions:
           - "Overall/Administer"
 
-  # Unchanged from the current controller. Runbook 10.3 proposes
-  # re-enabling the security-related monitors as a follow-up.
+  # Administrative monitors are on by default; this list turns some off.
+  #
+  # Security-related monitors are left ON, even where they currently fire,
+  # so the remaining hardening work stays visible on Manage Jenkins:
+  #   - hudson.diagnosis.ReverseProxySetupMonitor (Apache proxy now fixed)
+  #   - hudson.plugins.ec2.ssh.verifiers.SshHostKeyVerificationAdministrativeMonitor
+  #     (fires until EC2 agent host key verification is turned on)
+  #   - jenkins.diagnostics.ControllerExecutorsAgents
+  #     (fires until headnode jobs move to an agent and executors are 0)
+  #   - jenkins.security.QueueItemAuthenticatorMonitor
+  #     (fires until builds run as a configured user, not SYSTEM)
+  #   - jenkins.security.csp.impl.CspRecommendation
+  #     (fires until Content-Security-Policy is enforced)
+  #   - org.jenkinsci.plugins.matrixauth.AmbiguityMonitor
+  #     (fires only if a permission entry is not marked user or group)
+  #
+  # The ones below stay off: they are not security-related, or do not
+  # apply to this controller.
   disabledAdministrativeMonitors:
+  # Core upgrades come from apt and go through staging. Security
+  # advisories are still shown by the update site warnings monitor.
   - "hudson.model.UpdateCenter$CoreUpdateMonitor"
   - "OldData"
+  # Java version end-of-support notices for Java 11 and 21; the controller
+  # runs Java 25.
   - "jenkins.monitor.JavaVersionRecommendationAdminMonitor-11-2024-09-30-WARNING"
-  - "hudson.util.DoubleLaunchChecker"
-  - "jenkins.diagnostics.ControllerExecutorsAgents"
-  - "hudson.diagnosis.ReverseProxySetupMonitor"
   - "jenkins.monitor.JavaVersionRecommendationAdminMonitor-21-2027-09-30-WARNING"
+  - "hudson.util.DoubleLaunchChecker"
   - "hudson.node_monitors.MonitorMarkedNodeOffline"
-  - "org.jenkinsci.plugins.matrixauth.AmbiguityMonitor"
   - "hudsonHomeIsFull"
-  - "hudson.plugins.ec2.ssh.verifiers.SshHostKeyVerificationAdministrativeMonitor"
-  - "jenkins.security.csp.impl.CspRecommendation"
-  - "jenkins.security.QueueItemAuthenticatorMonitor"
 
   nodeMonitors:
   - "architecture"
