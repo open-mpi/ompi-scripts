@@ -1,0 +1,17 @@
+# Jenkins Configuration as Code: jobs.
+#
+# DRAFT, not yet validated in staging.
+#
+# JCasC runs these Job DSL scripts each time the configuration is applied
+# (startup or "Reload existing configuration"). There is no separate seed
+# job. Job DSL run this way creates and updates jobs but never deletes one,
+# so deleting a job is always a deliberate manual step.
+#
+# apply-config.sh copies jenkins/jobs/ from the repo to
+# /var/lib/jenkins/casc-jobs/.
+#
+# Any change made to these jobs in the UI is overwritten at the next apply.
+
+jobs:
+- file: /var/lib/jenkins/casc-jobs/pipelines.groovy
+- file: /var/lib/jenkins/casc-jobs/multibranch.groovy

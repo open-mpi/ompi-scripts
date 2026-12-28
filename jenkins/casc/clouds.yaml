@@ -1,0 +1,1123 @@
+# Jenkins Configuration as Code: EC2 cloud and agent templates.
+#
+# DRAFT, generated from the controller's JCasC export (2026-12-19), not yet
+# validated in staging.
+#
+# This file is public. Account-specific values (subnet, security group, AMI
+# owner account, instance profile ARNs, zone, region, cloud name) are CASC_*
+# environment variables from /etc/jenkins/casc.env.
+#
+# AMIs are selected by filter (name pattern plus tags BuildType=production and
+# JenkinsBuilderAmi=True), so AMIs produced by "AMI Builder" are picked up
+# without a config change.
+#
+# The EC2 plugin uses the cloud name to recognize its own instances. A
+# staging or migration controller must use a different CASC_EC2_CLOUD_NAME.
+# Check in staging that the exported "ec2-" prefix does not get doubled.
+
+jenkins:
+  clouds:
+  - amazonEC2:
+      instanceCapStr: "200"
+      name: "${CASC_EC2_CLOUD_NAME}"
+      noDelayProvisioning: true
+      region: "${CASC_EC2_REGION}"
+      sshKeysCredentialsId: "2d250f77-3719-44c0-9db8-173147ac72a8"
+      templates:
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2 *'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Amazon Linux 2 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 amazon_linux_2 management_job"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 20.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 20.04 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 ubuntu_20.04 pandoc gcc7 gcc8 gcc9 gcc10 clang60 clang7\
+          \ clang8 clang9 clang10 32bit_builds"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: " x86_64"
+        - name: "name"
+          values: "'Jenkins RHEL 8*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 8 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 rhel8"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: " arm64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2 *'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Amazon Linux 2 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "30"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 amazon_linux_2-arm64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: NORMAL
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins FreeBSD 15*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_DNS
+        deleteRootOnTermination: true
+        description: "FreeBSD 15 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "freebsd_15 ec2 freebsd"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 20.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 20.04 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "29"
+        javaPath: "java"
+        labelString: "ec2 ubuntu_20.04 pandoc gcc7 gcc8 gcc9 gcc10 clang60 clang7\
+          \ clang8 clang9 clang10 32bit_builds"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2023 *'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Amazon Linux 2023 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux amazon_linux_2023-x86_64 tarball_build"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2 *'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Amazon Linux 2 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: " ec2 amazon_linux_2-aarch64 amazon_linux_2-arm64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: "ec2 linux amazon_linux_2023-aarch64 gcc11 clang15"
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins RHEL 8*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 8 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux rhel8"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 22.04*'"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        - name: "tag:BuildType"
+          values: "production"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 22.04 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_22.04-x86_64 gcc9 gcc10 gcc11 gcc12 clang11\
+          \ clang12 clang13 clang14 32bit_builds"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 22.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 22.04 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_22.04-arm64 gcc9 gcc10 gcc11 gcc12 clang11\
+          \ clang12 clang13 clang14"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 24.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 24.04 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_24.04-x86_64 gcc9 gcc10 gcc11 gcc12 gcc13 gcc14\
+          \ clang15 clang16 clang17 clang18"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 24.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 24.04 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_24.04-arm64 gcc9 gcc10 gcc11 gcc12 gcc13 gcc14\
+          \ clang15 clang16 clang17 clang18"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 26.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 26.04 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_26.04-x86_64 gcc11 gcc12 gcc13 gcc14 gcc15\
+          \ clang17 clang18 clang19 clang21"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Ubuntu 26.04*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Ubuntu 26.04 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux ubuntu_26.04-arm64 gcc11 gcc12 gcc13 gcc14 gcc15 clang17\
+          \ clang18 clang19 clang21"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ubuntu"
+        remoteFS: "/home/ubuntu"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2023 *'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "Amazon Linux 2023 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux amazon_linux_2023-arm64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: NORMAL
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins RHEL 9*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 9 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux rhel9 rhel9-x86_64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins RHEL 9*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 9 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux rhel9 rhel9-arm64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins RHEL 10*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 10 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux rhel10 rhel10-x86_64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "arm64"
+        - name: "name"
+          values: "'Jenkins RHEL 10*'"
+        - name: "tag:BuildType"
+          values: "production"
+        - name: "tag:JenkinsBuilderAmi"
+          values: "True"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        deleteRootOnTermination: true
+        description: "RHEL 10 (arm64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_WORKER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "ec2 linux rhel10 rhel10-arm64"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t4g.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      - amiFilters:
+        - name: "architecture"
+          values: "x86_64"
+        - name: "name"
+          values: "'Jenkins Amazon Linux 2023 *'"
+        - name: "tag:JenkinsDistBuilderAmi"
+          values: "True"
+        - name: "tag:BuildType"
+          values: "production"
+        amiOwners: "${CASC_EC2_AMI_OWNER}"
+        amiType:
+          unixData:
+            sshPort: "22"
+        associateIPStrategy: PUBLIC_IP
+        connectBySSHProcess: false
+        connectionStrategy: PRIVATE_IP
+        customDeviceMapping: "/dev/xvda=:48:true"
+        deleteRootOnTermination: true
+        description: "Release Builder Amazon Linux 2023 (x86_64)"
+        discardAfterGracePeriod: false
+        ebsEncryptRootVolume: DEFAULT
+        ebsOptimized: false
+        enclaveEnabled: false
+        hostKeyVerificationStrategy: 'OFF'
+        iamInstanceProfile: "${CASC_EC2_RELEASE_BUILDER_INSTANCE_PROFILE_ARN}"
+        idleTerminationMinutes: "10"
+        instanceCapStr: "20"
+        javaPath: "java"
+        labelString: "release-builder"
+        launchTimeoutStr: "180"
+        maxTotalUses: -1
+        metadataEndpointEnabled: true
+        metadataHopsLimit: 1
+        metadataSupported: true
+        metadataTokensRequired: true
+        minimumNumberOfInstances: 0
+        minimumNumberOfSpareInstances: 0
+        mode: EXCLUSIVE
+        monitoring: false
+        numExecutors: 1
+        remoteAdmin: "ec2-user"
+        remoteFS: "/home/ec2-user"
+        securityGroups: "${CASC_EC2_SECURITY_GROUP_ID}"
+        stopOnTerminate: false
+        subnetId: "${CASC_EC2_SUBNET_ID}"
+        t2Unlimited: true
+        tenancy: Default
+        type: "t3.small"
+        useEphemeralDevices: false
+        userData: |-
+          #cloud-config
+          repo_upgrade: none
+        zone: "${CASC_EC2_ZONE}"
+      useInstanceProfileForCredentials: true
